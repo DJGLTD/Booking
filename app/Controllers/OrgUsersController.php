@@ -1,11 +1,12 @@
 <?php
 namespace App\Controllers;
+use App\Models\Auth;
 use App\Services\DB;
 use App\Services\Mailer;
 
 class OrgUsersController {
   private function ensureOrgAdmin(){
-    if (empty($_SESSION['user'])){ header('Location: /auth/login'); exit; }
+    if (!Auth::validateSession()){ redirect('/auth/login'); }
     $role = $_SESSION['user']['role'] ?? '';
     if (!in_array($role, ['ORG_ADMIN','INTERNAL_ADMIN'])){ http_response_code(403); exit('Forbidden'); }
   }

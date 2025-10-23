@@ -6,6 +6,7 @@ use App\Controllers\BookingController;
 use App\Controllers\AdminController;
 use App\Controllers\SettingsController;
 use App\Controllers\OrgUsersController;
+use App\Models\Auth;
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
@@ -14,6 +15,25 @@ $book = new BookingController();
 $admin = new AdminController();
 $settings = new SettingsController();
 $orgUsers = new OrgUsersController();
+
+$publicPaths = [
+  '/auth/login',
+  '/auth/verify',
+  '/auth/password-reset',
+  '/auth/password-reset/verify',
+  '/login.php',
+];
+
+$requiresAuth = !in_array($path, $publicPaths, true);
+if ($requiresAuth) {
+  if (!Auth::validateSession()) {
+    redirect('/auth/login');
+  }
+} else {
+  if (!empty($_SESSION['user'])) {
+    Auth::validateSession();
+  }
+}
 
 switch ($path) {
   case '/':
@@ -34,6 +54,7 @@ switch ($path) {
   case '/bookings/checkin': $book->checkin(); break;
   case '/bookings/end': $book->end(); break;
 
+  case '/admin/dashboard': $admin->dashboard(); break;
   case '/admin/users': $admin->users(); break;
   case '/admin/flags': $admin->flags(); break;
   case '/admin/settings': $_SERVER['REQUEST_METHOD']==='POST' ? $settings->save() : $settings->form(); break;

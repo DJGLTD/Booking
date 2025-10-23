@@ -2,7 +2,7 @@
 <div class="card shadow auth-card"><div class="card-body">
 <h1 class="h4 mb-3">Sign in</h1>
 <?php if (!empty($error)): ?><div class="alert alert-danger"><?= htmlspecialchars($error) ?></div><?php endif; ?>
-<form method="post" action="/auth/login">
+<form method="post" action="<?= htmlspecialchars($action ?? '/auth/login', ENT_QUOTES) ?>">
   <input type="hidden" name="_csrf" value="<?= csrf_token() ?>">
   <div class="mb-3"><label class="form-label">Work Email</label><input name="email" type="email" class="form-control" required></div>
   <div class="mb-3"><label class="form-label">Password</label><input name="password" type="password" class="form-control" required></div>

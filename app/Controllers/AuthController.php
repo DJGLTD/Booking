@@ -4,13 +4,17 @@ use App\Models\Auth;
 use App\Services\Mailer;
 
 class AuthController {
-  public function loginForm(){ view('auth/login', ['title'=>'Login']); }
+  private string $loginAction = '/auth/login';
+
+  public function setLoginAction(string $action): void { $this->loginAction = $action; }
+
+  public function loginForm(){ view('auth/login', ['title'=>'Login', 'action'=>$this->loginAction]); }
   public function login(){
     if (!csrf_validate($_POST['_csrf'] ?? '')) { http_response_code(403); exit('Invalid CSRF'); }
     $email = $_POST['email'] ?? ''; $password = $_POST['password'] ?? '';
-    if (!Auth::allowedDomain($email)) return view('auth/login', ['error'=>'Email domain not allowed']);
+    if (!Auth::allowedDomain($email)) return view('auth/login', ['error'=>'Email domain not allowed','action'=>$this->loginAction]);
     $user = Auth::findUserByEmail($email);
-    if (!$user || !password_verify($password, $user['password_hash'])) return view('auth/login', ['error'=>'Invalid credentials']);
+    if (!$user || !password_verify($password, $user['password_hash'])) return view('auth/login', ['error'=>'Invalid credentials','action'=>$this->loginAction]);
     // Create OTP
     $code = strval(random_int(100000,999999));
     $codeHash = hash('sha256', $code);
@@ -44,12 +48,16 @@ class AuthController {
       $row = $stmt->fetch();
       if ($row && (int)$row['is_disabled']===1){
         \App\Models\Auth::logout();
-        return view('auth/login', ['error'=>'Your organisation is disabled. Please contact support.']);
+        return view('auth/login', ['error'=>'Your organisation is disabled. Please contact support.','action'=>$this->loginAction]);
       }
     }
     redirect('/bookings');
   }
-  public function logout(){ Auth::logout(); redirect('/auth/login'); }
+  public function logout(){
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit('Method Not Allowed'); }
+    if (!csrf_validate($_POST['_csrf'] ?? '')) { http_response_code(403); exit('Invalid CSRF'); }
+    Auth::logout(); redirect('/auth/login');
+  }
 
   public function resetForm(){ view('auth/password_reset', ['title'=>'Password reset']); }
   public function resetRequest(){

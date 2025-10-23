@@ -8,21 +8,28 @@
 <body>
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom">
   <div class="container-fluid">
-    \1<?= htmlspecialchars(env(\'APP_NAME\',\'Booking Portal\')) ?>\3
-    <div class="d-flex">
-      <?php if (!empty($_SESSION['user'])): ?>
-      <form action="/auth/logout" method="post" class="ms-2">
-        <input type="hidden" name="_csrf" value="<?= csrf_token() ?>">
-        <button class="btn btn-outline-light btn-sm">Logout</button>
-      </form>
-      <?php endif; ?>
-    <div class="ms-3">
-      <?php if (!empty($_SESSION['user']) && in_array($_SESSION['user']['role'],['INTERNAL_ADMIN','ORG_ADMIN'])): ?>
-        <a href="/org/users" class="btn btn-outline-warning btn-sm me-2">Users</a>
-      <?php endif; ?>
-      <?php if (!empty($_SESSION['user']) && $_SESSION['user']['role']==='INTERNAL_ADMIN'): ?>
-        <a href="/admin/settings" class="btn btn-outline-info btn-sm">Admin</a>
-      <?php endif; ?>
+    <a class="navbar-brand" href="<?= !empty($_SESSION['user']) ? '/bookings' : '/auth/login' ?>">
+      <?= htmlspecialchars(app_name()) ?>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <div class="navbar-nav ms-auto align-items-lg-center">
+        <?php if (!empty($_SESSION['user'])): ?>
+          <?php if ($_SESSION['user']['role']==='INTERNAL_ADMIN'): ?>
+            <a class="nav-link" href="/admin/dashboard">Dashboard</a>
+            <a class="nav-link" href="/admin/settings">Settings</a>
+          <?php endif; ?>
+          <?php if (in_array($_SESSION['user']['role'], ['INTERNAL_ADMIN','ORG_ADMIN'])): ?>
+            <a class="nav-link" href="/org/users">Users</a>
+          <?php endif; ?>
+          <form action="/auth/logout" method="post" class="ms-lg-3">
+            <input type="hidden" name="_csrf" value="<?= csrf_token() ?>">
+            <button class="btn btn-outline-light btn-sm">Logout</button>
+          </form>
+        <?php endif; ?>
+      </div>
     </div>
   </div>
 </nav>

@@ -1,5 +1,6 @@
 <?php
 namespace App\Controllers;
+use App\Models\Auth;
 use App\Services\DB;
 
 class BookingController {
@@ -84,5 +85,7 @@ class BookingController {
     redirect('/bookings/view?id='.$id);
   }
 
-  private function ensureAuth(){ if (!isset($_SESSION['user'])) redirect('/auth/login'); }
+  private function ensureAuth(){
+    if (!Auth::validateSession()) redirect('/auth/login');
+  }
 }
