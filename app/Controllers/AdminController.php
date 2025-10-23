@@ -1,5 +1,6 @@
 <?php
 namespace App\Controllers;
+use App\Models\Auth;
 use App\Services\DB;
 
 class AdminController {
@@ -8,6 +9,19 @@ class AdminController {
     $stmt = \App\Services\DB::pdo()->query("SELECT * FROM organisations ORDER BY created_at DESC");
     $orgs = $stmt->fetchAll();
     view('admin/orgs',['title'=>'Organisations','orgs'=>$orgs]);
+  }
+  public function dashboard(){
+    $this->ensureInternal();
+    $pdo = DB::pdo();
+    $active = $pdo->query("SELECT ls.*, u.name, u.work_email FROM login_sessions ls JOIN users u ON u.id = ls.user_id WHERE ls.logged_out_at IS NULL ORDER BY ls.last_seen_at DESC")
+      ->fetchAll();
+    $recent = $pdo->query("SELECT id, name, work_email, last_login_at, last_login_ip FROM users ORDER BY last_login_at DESC LIMIT 20")
+      ->fetchAll();
+    view('admin/dashboard', [
+      'title' => 'Admin Dashboard',
+      'activeSessions' => $active,
+      'recentLogins' => $recent,
+    ]);
   }
   public function orgEdit(){
     $this->ensureInternal();
@@ -29,7 +43,7 @@ class AdminController {
   }
 
   private function ensureInternal(){
-    if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'INTERNAL_ADMIN'){ http_response_code(403); exit('Forbidden'); }
+    if (!Auth::validateSession() || ($_SESSION['user']['role'] ?? null) !== 'INTERNAL_ADMIN'){ http_response_code(403); exit('Forbidden'); }
   }
   public function users(){
     $this->ensureInternal();

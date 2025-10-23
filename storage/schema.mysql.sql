@@ -24,6 +24,7 @@ CREATE TABLE users (
   service_id BIGINT UNSIGNED NULL,
   is_active TINYINT(1) NOT NULL DEFAULT 1,
   last_login_at DATETIME NULL,
+  last_login_ip VARCHAR(45) NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (organisation_id) REFERENCES organisations(id),
   FOREIGN KEY (service_id) REFERENCES services(id)
@@ -122,6 +123,19 @@ CREATE TABLE otp_codes (
   expires_at DATETIME NOT NULL,
   consumed_at DATETIME NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE login_sessions (
+  id BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+  user_id BIGINT UNSIGNED NOT NULL,
+  session_identifier VARCHAR(128) NOT NULL,
+  ip_address VARCHAR(45) NULL,
+  last_ip_address VARCHAR(45) NULL,
+  user_agent VARCHAR(255) NULL,
+  logged_in_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  last_seen_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  logged_out_at DATETIME NULL,
   FOREIGN KEY (user_id) REFERENCES users(id)
 );
 

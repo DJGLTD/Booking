@@ -1,8 +1,9 @@
 <?php
 namespace App\Controllers;
+use App\Models\Auth;
 class SettingsController {
   private function ensureInternal(){
-    if (!isset($_SESSION['user']) || $_SESSION['user']['role'] !== 'INTERNAL_ADMIN'){
+    if (!Auth::validateSession() || ($_SESSION['user']['role'] ?? null) !== 'INTERNAL_ADMIN'){
       http_response_code(403); exit('Forbidden');
     }
   }

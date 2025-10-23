@@ -1,6 +1,17 @@
 <?php
 use Dotenv\Dotenv;
-require_once __DIR__ . '/../vendor/autoload.php';
+
+$vendorAutoload = __DIR__ . '/../vendor/autoload.php';
+if (file_exists($vendorAutoload)) {
+  require_once $vendorAutoload;
+} else {
+  require_once __DIR__ . '/support/autoload.php';
+}
+
+if (!class_exists(Dotenv::class)) {
+  require_once __DIR__ . '/support/SimpleDotenv.php';
+}
+
 if (file_exists(__DIR__ . '/../.env')) {
   $dotenv = Dotenv::createImmutable(__DIR__ . '/..');
   $dotenv->load();
